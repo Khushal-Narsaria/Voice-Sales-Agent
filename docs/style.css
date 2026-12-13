@@ -170,3 +170,40 @@ pre.sql { margin: 6px 0 14px; padding: 10px 12px; background: var(--wash); borde
   background: var(--series-1); color: #fff; font-size: 12px; display: grid; place-items: center; }
 .steps b { color: var(--ink); }
 audio { width: 100%; max-width: 420px; margin-top: 6px; }
+
+/* Call simulator */
+.mode { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; font-size: 13px; border: 1px solid var(--border); background: var(--wash); }
+.mode.demo { border-color: var(--accent); }
+.mode.live { border-color: var(--good); }
+.sim { display: grid; gap: 14px; margin-top: 14px; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); }
+.sim-phone { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: grid; gap: 12px; }
+.sim-log { min-height: 320px; max-height: 60vh; overflow-y: auto; align-content: start; }
+.sim-log audio { display: block; margin-top: 6px; max-width: 100%; height: 32px; }
+.sim-controls, .sim-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sim-form input { flex: 1 1 220px; }
+.sim select, .sim input[type="text"] { font: inherit; font-size: 14px; color: var(--ink); background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.primary { font: inherit; font-size: 13px; font-weight: 700; color: var(--on-accent); background: var(--accent); border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.primary:disabled { opacity: .5; cursor: default; }
+.sim-side { padding: 16px; align-self: start; }
+.sim-state { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 12px 0; font-size: 13px; }
+.sim-state dt { color: var(--muted); }
+.sim-state dd { margin: 0; overflow-wrap: anywhere; }
+.check { display: flex; gap: 6px; align-items: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 760px) { .sim { grid-template-columns: 1fr; } .bubble { max-width: 92%; } }
+@media (prefers-reduced-motion: no-preference) { .bubble { animation: rise .25s ease-out; } }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+
+/* Identity: "Signal" — cool slate, teal accent, mono labels */
+:root { --accent: #0f766e; --on-accent: #fff; --series-1: #0f766e; }
+:root[data-theme="dark"] { --page: #0b1215; --surface: #111c20; --ink: #e8f1f2; --ink2: #b4c6c9; --muted: #7f9599;
+  --grid: #1f2e33; --border: rgba(232, 241, 242, .10); --accent: #2dd4bf; --on-accent: #04201c; --series-1: #2dd4bf; --series-2: #a3e635; }
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 700; letter-spacing: -.02em; }
+.tabs button, .bubble .who, .sim-state dt, .tag { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.tabs { border-bottom: 0; gap: 6px; }
+.tabs button { border: 1px solid var(--border); border-radius: 999px; margin: 0; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.sim-phone { border-radius: 12px; }
+.bubble.customer { border-right: 3px solid var(--accent); }

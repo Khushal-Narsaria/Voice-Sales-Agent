@@ -7,6 +7,86 @@ const cfgName = c => `${VARIANT[c.variant]} · ${c.model} · ${FLOW[c.flow_mode]
 const pctCol = (label, key) => ({ label, key, num: true, format: v => v == null ? '–' : F.pct(v) });
 
 const TABS = {
+  'Try a call'(D) {
+    const bestCalls = D.calls.filter(c => c.config === D.best);
+    const banner = h('p', { class: 'mode', role: 'status', text: 'Checking for a live agent…' });
+    const log = h('div', { class: 'call sim-log', 'aria-live': 'polite' });
+    const stage = h('dd', { text: '—' }), intent = h('dd', { text: '—' }), slots = h('dd', { class: 'slots', text: '—' });
+    const speak = h('input', { type: 'checkbox', id: 'speak' });
+    const panel = h('dl', { class: 'sim-state' }, h('dt', { text: 'Stage' }), stage, h('dt', { text: 'Intent' }), intent, h('dt', { text: 'Collected' }), slots);
+    const controls = h('div', { class: 'sim-controls' });
+    const say = (who, text, extra) => {
+      log.append(h('div', { class: 'bubble ' + (who === 'Priya' ? 'agent' : 'customer') }, h('span', { class: 'who', text: who }), text, extra || null));
+      log.scrollTop = log.scrollHeight;
+      if (who === 'Priya' && speak.checked && 'speechSynthesis' in window && !extra) {
+        const u = new SpeechSynthesisUtterance(text); u.lang = /[ऀ-ॿ]/.test(text) ? 'hi-IN' : 'en-IN'; speechSynthesis.speak(u);
+      }
+    };
+    const show = (st, it, sl) => { stage.textContent = st || '—'; intent.textContent = it || '—'; slots.textContent = sl && Object.keys(sl).length ? Object.entries(sl).map(([k, v]) => `${k}: ${v}`).join(' · ') : '—'; };
+
+    function replay() {
+      banner.className = 'mode demo';
+      banner.textContent = 'Demo mode — replaying recorded evaluation calls (best configuration). No model runs on this page. Run `python serve.py` locally to talk to the live agent.';
+      const pick = h('select', { id: 'sim-pick', 'aria-label': 'Recorded call' }, bestCalls.map(c => h('option', { value: c.persona, text: `${c.persona} · ${LANGS[c.language]} · ${c.behavior.replace('_', ' ')}` })));
+      const next = h('button', { type: 'button', class: 'primary', text: 'Next turn' }), restart = h('button', { type: 'button', class: 'ghost', text: 'Restart' });
+      let c, i, audio;
+      function reset() {
+        c = bestCalls.find(x => x.persona === pick.value); i = 0; audio = D.audio[`${c.config}|${c.persona}`];
+        log.replaceChildren(); show('greet'); next.disabled = false; next.textContent = 'Next turn';
+        say('Priya', c.opening);
+      }
+      next.addEventListener('click', () => {
+        const t = c.turns[i];
+        say('Customer (recorded persona)', t.customer);
+        say('Priya', t.reply, audio && audio[i] ? h('audio', { controls: true, preload: 'none', src: audio[i] }) : null);
+        show(t.state, t.intent, null);
+        if (++i >= c.turns.length) {
+          show(t.state, t.intent, c.slots); next.disabled = true; next.textContent = 'Call ended';
+          log.append(h('p', { class: 'outcome sub', text: `Ended as "${c.outcome.replace('_', ' ')}" (wanted "${c.expected.replace('_', ' ')}").` }));
+        }
+      });
+      pick.addEventListener('change', reset); restart.addEventListener('click', reset);
+      controls.replaceChildren(h('label', { for: 'sim-pick', class: 'sub', text: 'Recorded call' }), pick, next, restart);
+      reset();
+    }
+
+    function live(info) {
+      banner.className = 'mode live';
+      banner.textContent = `Live — talking to the real agent (${info.model} via ${info.provider}) on this machine.`;
+      const input = h('input', { type: 'text', id: 'sim-input', maxlength: 500, placeholder: 'Reply as the customer (English, Hinglish or हिंदी)', autocomplete: 'off' });
+      const send = h('button', { type: 'submit', class: 'primary', text: 'Send' }), restart = h('button', { type: 'button', class: 'ghost', text: 'New call' });
+      let session;
+      const post = async (path, body) => {
+        const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
+      };
+      async function begin() {
+        log.replaceChildren(); show('greet'); input.disabled = send.disabled = false;
+        try { const s = await post('api/start', {}); session = s.session; say('Priya', s.reply); } catch (e) { say('System', 'Could not start: ' + e.message); }
+      }
+      const form = h('form', { class: 'sim-form' }, h('label', { for: 'sim-input', class: 'sr-only', text: 'Your reply' }), input, send, restart);
+      form.addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const text = input.value.trim(); if (!text) return;
+        input.value = ''; say('You', text); send.disabled = true; send.textContent = 'Thinking…';
+        try {
+          const t = await post('api/turn', { session, text });
+          say('Priya', t.reply); show(t.state, t.intent, t.slots);
+          if (t.done) { input.disabled = true; log.append(h('p', { class: 'outcome sub', text: `Call ended: ${t.outcome}.` })); }
+        } catch (e) { say('System', 'Error: ' + e.message + ' — is the model running?'); }
+        send.disabled = input.disabled; send.textContent = 'Send';
+      });
+      restart.addEventListener('click', begin);
+      controls.replaceChildren(form);
+      begin();
+    }
+
+    fetch('api/health').then(r => r.ok ? r.json() : Promise.reject()).then(live, replay);
+    return section(intro('Play a home-loan call with Priya. On the hosted page this replays recorded calls from the evaluation; run the local server to talk to the agent yourself.'),
+      banner, h('div', { class: 'sim' }, h('div', { class: 'sim-phone' }, log, controls),
+        h('aside', { class: 'card sim-side' }, h('h3', { text: 'Call state' }), panel,
+          h('label', { class: 'sub check' }, speak, ' Speak Priya\'s replies (browser voice)'))));
+  },
   Overview(D) {
     const b = D.summary[D.best];
     return section(
