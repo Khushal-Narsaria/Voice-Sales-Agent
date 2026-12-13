@@ -11,3 +11,7 @@ results/eval.log
 results/analyze.txt
 results/voice_eval.log
 results/first_run_summary.json.bak
+.env
+node_modules/
+test-results/
+playwright-report/

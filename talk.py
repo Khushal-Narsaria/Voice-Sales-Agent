@@ -3,6 +3,7 @@
     python talk.py                    # type your answers (English, Hinglish or Hindi)
     python talk.py --voice            # also speaks each reply (macOS: afplay)
     python talk.py --model llama3.2:3b --variant few_shot
+    LLM_PROVIDER=openai LLM_API_KEY=... LLM_MODEL=gpt-4o-mini python talk.py   # hosted model
 """
 import argparse
 import subprocess
@@ -14,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 from voiceagent.agent import Agent  # noqa: E402
 from voiceagent.flow import Call  # noqa: E402
 from voiceagent.lang import detect  # noqa: E402
-from voiceagent.llm import ChatModel  # noqa: E402
+from voiceagent.llm import from_env  # noqa: E402
 
 
 def say(text: str, voice: bool) -> None:
@@ -27,12 +28,12 @@ def say(text: str, voice: bool) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="qwen2.5:3b")
+    ap.add_argument("--model", default=None, help="overrides LLM_MODEL (default qwen2.5:3b on Ollama)")
     ap.add_argument("--variant", default="persona", choices=["zero_shot", "few_shot", "persona"])
     ap.add_argument("--voice", action="store_true")
     args = ap.parse_args()
 
-    agent, call = Agent(ChatModel(args.model), variant=args.variant), Call()
+    agent, call = Agent(from_env(args.model or "qwen2.5:3b"), variant=args.variant), Call()
     history = [{"speaker": "agent", "text": agent.opening()}]
     say(agent.opening(), args.voice)
     while not call.done:
