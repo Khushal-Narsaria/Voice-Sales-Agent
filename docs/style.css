@@ -207,3 +207,28 @@ h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 700; letter-spacing: -.02em
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .sim-phone { border-radius: 12px; }
 .bubble.customer { border-right: 3px solid var(--accent); }
+
+.top{align-items:flex-start;gap:16px;padding-block:12px 8px}
+.top>div:first-child{flex:1 1 460px;min-width:0}
+.top .edition{font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);margin:0 0 8px}
+.top h1{letter-spacing:-.035em;line-height:1.2;margin:0 0 8px}
+.lede{font-size:15px;line-height:1.6;max-width:74ch}
+.actions{flex-wrap:wrap;gap:8px}
+.tabs{scrollbar-width:thin;max-width:100%;overflow-x:auto;padding-block:6px}
+.tabs button{min-height:40px;white-space:nowrap;padding-inline:14px}
+button,select,input{font:inherit}
+.card,.tile,.grid>*{min-width:0}
+th,td,.value{font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--wash)}
+:focus-visible{outline:3px solid var(--series-1);outline-offset:2px}
+@media(max-width:600px){.wrap{padding-inline:14px}.top .lede{font-size:14px}.tabs{margin-top:10px}.tabs button{padding-inline:10px}.top .actions{margin:0}input,textarea,select{font-size:16px;max-width:100%}}
+
+.sim,.sim-phone,.sim-side,.card{border-radius:12px}
+.sim-phone{border:1px solid var(--grid);background:var(--surface);box-shadow:0 8px 24px #1822360c}
+.sim-log{padding:16px;background:var(--page)}
+.bubble{max-width:min(90%,60ch);border-radius:12px;line-height:1.6}
+.bubble.agent{border-inline-start:3px solid var(--series-1)}
+.bubble.customer{margin-left:auto;border-inline-end:3px solid var(--series-2)}
+.sim-controls{flex-wrap:wrap;gap:10px}
+.sim-form input{min-width:0}
+audio{max-width:100%}
