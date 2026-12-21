@@ -1,7 +1,10 @@
-# Voice Sales Agent — Hindi · Hinglish · English
+# Voice Sales Agent · Hindi, Hinglish and English
+
+[**Try the call simulator ↗**](https://khushal-narsaria.github.io/Voice-Sales-Agent/) · [Run it](#run-it) · [What it does](#what-it-does) · [Portfolio](https://khushal-narsaria.github.io/)
+
+Replay a simulated conversation and follow each turn in the transcript. The evaluation compares six agent configurations across 26 fictional customer personas.
 
 [![tests](https://github.com/Khushal-Narsaria/Voice-Sales-Agent/actions/workflows/tests.yml/badge.svg)](https://github.com/Khushal-Narsaria/Voice-Sales-Agent/actions/workflows/tests.yml)
-[![Live page](https://img.shields.io/badge/live-results_%26_calls-2a78d6)](https://khushal-narsaria.github.io/Voice-Sales-Agent/)
 
 A voice AI agent that calls home-loan leads, talks in **English, Hinglish or Hindi**, collects what a loan advisor needs,
 handles interest-rate questions, refusals and prompt-injection attempts, and books a free advisor call. It runs on
@@ -14,7 +17,7 @@ noisy audio samples, the SQL queries and the prompt-iteration log.
 
 The lender ("Ghar Home Loans") and all customers are fictional.
 
-![The call simulator on the live page, replaying a recorded call](docs/screenshots/desktop.png)
+![Voice agent call simulator](docs/screenshots/desktop.png)
 
 ## Call simulator
 
